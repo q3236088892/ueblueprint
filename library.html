@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UE Blueprint Library · 蓝图管理</title>
+  <link rel="stylesheet" href="dist/css/ueb-style.min.css" />
+  <link rel="stylesheet" href="app/css/library.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">BP</div>
+        <div>
+          <h1>Blueprint Library</h1>
+          <p>管理 · 备注 · 自动说明 · C++ 伪代码</p>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <span class="icon">⌕</span>
+        <input id="search" type="search" placeholder="搜索标题、备注、标签、功能说明…" />
+      </div>
+
+      <div class="top-actions">
+        <button class="btn" id="btn-import" title="导入 JSON">导入</button>
+        <button class="btn" id="btn-export" title="导出 JSON">导出</button>
+        <button class="btn btn-primary" id="btn-new">＋ 新建</button>
+        <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
+      </div>
+    </header>
+
+    <div class="main">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <h2>库</h2>
+          <span id="count-label" style="font-size:12px;color:var(--text-dim)">0 条</span>
+        </div>
+        <div class="filters" id="filters"></div>
+        <div class="list" id="bp-list"></div>
+      </aside>
+
+      <section class="content">
+        <div id="detail-empty" class="placeholder">
+          <div class="hero">
+            <h2>蓝图知识库</h2>
+            <p>
+              从 UE 复制节点 → 粘贴保存 → 自动生成功能说明与 C++ 伪代码。<br />
+              支持增删改查、备注、分类筛选与 JSON 导入导出。
+            </p>
+            <button class="btn btn-primary" onclick="document.getElementById('btn-new').click()">创建第一条蓝图</button>
+          </div>
+        </div>
+
+        <div id="detail" class="detail-root hidden">
+          <div class="detail-head">
+            <div class="detail-head-row">
+              <div>
+                <h2 id="detail-title">—</h2>
+                <p class="detail-sub" id="detail-sub"></p>
+                <div id="detail-tags" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"></div>
+              </div>
+              <div class="detail-actions">
+                <button class="btn btn-sm" id="btn-reanalyze">重新分析</button>
+                <button class="btn btn-sm" id="btn-edit">编辑</button>
+                <button class="btn btn-sm btn-danger" id="btn-delete">删除</button>
+              </div>
+            </div>
+            <div class="stats" id="stats"></div>
+          </div>
+
+          <div class="panels">
+            <div class="panel">
+              <div class="tabs">
+                <div class="tab active" style="pointer-events:none">蓝图预览</div>
+              </div>
+              <div class="panel-body">
+                <div class="viewer-wrap" id="viewer"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="tabs">
+                <button class="tab active" data-tab="summary">功能说明</button>
+                <button class="tab" data-tab="notes">备注</button>
+                <button class="tab" data-tab="cpp">C++ 伪代码</button>
+              </div>
+              <div class="panel-body">
+                <div data-pane="summary">
+                  <div class="card">
+                    <h3>自动功能说明</h3>
+                    <pre id="auto-summary" class="code-block"></pre>
+                  </div>
+                  <div class="card">
+                    <h3>要点列表</h3>
+                    <ul class="feature-list" id="features"></ul>
+                  </div>
+                </div>
+
+                <div data-pane="notes" class="hidden">
+                  <div class="card">
+                    <h3>个人备注</h3>
+                    <textarea id="notes" class="notes-area" placeholder="写使用场景、参数约定、踩坑记录…"></textarea>
+                    <div style="margin-top:10px;display:flex;justify-content:flex-end">
+                      <button class="btn btn-primary btn-sm" id="btn-save-notes">保存备注</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div data-pane="cpp" class="hidden">
+                  <div class="card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                      <h3 style="margin:0">C++ 伪代码</h3>
+                      <button class="btn btn-sm" id="btn-copy-cpp">复制</button>
+                    </div>
+                    <pre id="cpp" class="code-block" style="max-height:none"></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title">新建蓝图</h3>
+        <button class="btn btn-sm btn-ghost" id="btn-modal-close">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>标题</label>
+          <input id="form-title" placeholder="例如 PredictGrenadeArc（可留空自动推断）" />
+        </div>
+        <div class="field">
+          <label>分类</label>
+          <select id="form-category">
+            <option value="projectile">投掷/弹道</option>
+            <option value="combat">战斗</option>
+            <option value="movement">移动</option>
+            <option value="camera">相机</option>
+            <option value="animation">动画</option>
+            <option value="input">输入</option>
+            <option value="gameplay">玩法</option>
+            <option value="general">通用</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>标签（逗号分隔）</label>
+          <input id="form-tags" placeholder="grenade, predict, debug" />
+        </div>
+        <div class="field">
+          <label>备注</label>
+          <textarea id="form-notes" class="notes-area" placeholder="可选：使用说明、依赖、注意事项"></textarea>
+        </div>
+        <div class="field">
+          <label>蓝图文本（从 UE 复制节点后粘贴）</label>
+          <textarea id="form-text" class="bp-text" placeholder="Begin Object Class=..."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="btn-modal-analyze">分析预填</button>
+        <button class="btn" id="btn-modal-cancel">取消</button>
+        <button class="btn btn-primary" id="btn-modal-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="app/js/app.js"></script>
+</body>
+</html>

@@ -20,6 +20,28 @@ https://www.npmjs.com/package/ueblueprint
 
 [![img1](https://github.com/barsdeveloper/ueblueprint/assets/84736467/022704e7-2c9f-4595-9513-cd7770961e0d)](https://barsdeveloper.github.io/ueblueprint/)
 
+## Blueprint Library (管理扩展)
+
+本仓库额外提供 **蓝图知识库** 页面，支持：
+
+- 常用蓝图片段 **增删改查**
+- **备注** 与标签/分类筛选
+- 根据蓝图文本 **自动生成功能说明**
+- 生成 **C++ 伪代码**（辅助理解，非完整编译级转换）
+- 本地 `localStorage` 持久化 + JSON 导入导出
+- 内嵌 **ueblueprint** 图形预览
+
+```sh
+npm install
+npm run build
+npm start
+```
+
+打开：
+
+- 原演示：http://127.0.0.1:8080/index.html
+- **蓝图库**：http://127.0.0.1:8080/library.html
+
 ## Getting started:
 
 ### Run locally
